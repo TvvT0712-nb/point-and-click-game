@@ -1,0 +1,67 @@
+// Screenshot staging: drive the real engine forward to a real game state for
+// each shot, so every frame is what a short game really looks like.
+//   ?shot=cover  — lamp room, lamp lit dim, lens still grimed, full inventory
+//   ?shot=pickup — cottage, matches just taken, mantel hovered
+//   ?shot=path   — cliff path, gate open, lighthouse door hovered
+//   ?shot=win    — the win screen, beam sweeping
+import { act, createGame } from './engine.js';
+
+function solveToLampRoom() {
+  const s = createGame();
+  act(s, { type: 'hotspot', id: 'mantel' });
+  act(s, { type: 'hotspot', id: 'shelf' });
+  act(s, { type: 'hotspot', id: 'note' });
+  act(s, { type: 'hotspot', id: 'drawer' });
+  act(s, { type: 'hotspot', id: 'drawer-key' });
+  act(s, { type: 'exit', to: 'path' });
+  act(s, { type: 'hotspot', id: 'crank-ground' });
+  act(s, { type: 'hotspot', id: 'cloth-fence' });
+  act(s, { type: 'inventory', item: 'key' });
+  act(s, { type: 'hotspot', id: 'gate' });
+  act(s, { type: 'inventory', item: 'oil' });
+  act(s, { type: 'hotspot', id: 'lighthouse-door' });
+  act(s, { type: 'hotspot', id: 'lighthouse-door' });
+  return s;
+}
+
+export function stageShot(name) {
+  if (name === 'pickup') {
+    const s = createGame();
+    act(s, { type: 'hotspot', id: 'mantel' });
+    s.hovered = 'mantel';
+    return { state: s, screen: 'play', mouse: { x: 235, y: 195 } };
+  }
+  if (name === 'path') {
+    const s = solveToLampRoom();
+    // step back out to the path for the gate-open frame
+    act(s, { type: 'exit', to: 'path' });
+    s.hovered = 'lighthouse-door';
+    return { state: s, screen: 'play', mouse: { x: 1195, y: 400 } };
+  }
+  if (name === 'win') {
+    const s = solveToLampRoom();
+    act(s, { type: 'inventory', item: 'oil' });
+    act(s, { type: 'hotspot', id: 'lamp' });
+    act(s, { type: 'inventory', item: 'matches' });
+    act(s, { type: 'hotspot', id: 'lamp' });
+    act(s, { type: 'inventory', item: 'cloth' });
+    act(s, { type: 'inventory', item: 'oil' });
+    act(s, { type: 'inventory', item: 'oiledCloth' });
+    act(s, { type: 'hotspot', id: 'lens' });
+    act(s, { type: 'inventory', item: 'crank' });
+    act(s, { type: 'hotspot', id: 'lens' });
+    // a real play-through takes minutes, not the milliseconds staging took
+    s.winSeconds = 247;
+    return { state: s, screen: 'win', mouse: { x: 640, y: 430 } };
+  }
+  // cover (default): lamp room, lamp lit but lens still grimed — mid-puzzle
+  const s = solveToLampRoom();
+  act(s, { type: 'inventory', item: 'oil' });
+  act(s, { type: 'hotspot', id: 'lamp' });
+  act(s, { type: 'inventory', item: 'matches' });
+  act(s, { type: 'hotspot', id: 'lamp' });
+  act(s, { type: 'inventory', item: 'cloth' });
+  act(s, { type: 'inventory', item: 'oil' }); // combine -> oiled cloth
+  s.hovered = 'lens';
+  return { state: s, screen: 'play', mouse: { x: 640, y: 205 } };
+}
