@@ -3,6 +3,7 @@
 // log lines plus the effects it caused, so the renderer and the tests share it.
 
 import {
+  CHEST_CODE,
   COMBINES,
   SCENES,
   WRONG_USE,
@@ -18,6 +19,7 @@ export function createGame() {
     selected: null,
     flags: {
       tookMatches: false, tookOil: false, tookKey: false, tookCrank: false, tookCloth: false,
+      tookWick: false, wickFitted: false, chestOpen: false, dial1: 0, dial2: 0, dial3: 0,
       readNote: false, drawerOpen: false, gateUnlocked: false, doorOiled: false,
       lampOiled: false, lampLit: false, lensClean: false, crankUsed: false, won: false,
     },
@@ -96,14 +98,24 @@ export function useItemOn(state, item, hot) {
   }
   // --- lamp ---
   if (hot.id === 'lamp') {
+    if (item === 'wick') {
+      if (state.flags.wickFitted) { say('The wick is already fitted.'); return lines; }
+      state.flags.wickFitted = true;
+      removeItem(state, 'wick');
+      state.fx.flash = 'lamp';
+      say('You fit the spare wick into the lamp. Now it will hold a flame.');
+      return lines;
+    }
     if (item === 'oil') {
       if (state.flags.lampOiled) { say('The lamp is already oiled.'); return lines; }
+      if (!state.flags.wickFitted) { say(WRONG_USE['oil:lamp']); return lines; }
       state.flags.lampOiled = true;
       say('You pour oil into the lamp. The wick drinks it dark.');
       return lines;
     }
     if (item === 'matches') {
       if (state.flags.lampLit) { say('The lamp already burns.'); return lines; }
+      if (!state.flags.wickFitted) { say('The wick is burnt to a stub — no spark will catch. Fit a spare wick first.'); return lines; }
       if (!state.flags.lampOiled) { say(WRONG_USE['matches:lamp']); return lines; }
       state.flags.lampLit = true;
       state.fx.flash = 'lamp';
@@ -199,9 +211,39 @@ function clickHotspotPlain(state, hot) {
       say('The door swings open. You climb into the lamp room.');
       return lines;
     }
+    case 'gull': {
+      // The gull remembers what you have done — its line changes with progress.
+      if (state.flags.won) say('The gull is gone — flown out to meet the dawn.');
+      else if (state.flags.lampLit) say('The gull stretches its wings toward the light. Somewhere out there, a ship will see it tonight.');
+      else if (state.flags.gateUnlocked) say('The gull watches you pass the gate. It has seen keepers fail before — but never one who got this far.');
+      else if (state.flags.tookOil) say('The gull pecks at the oil can, then at you. It knows what lamp oil smells like — and what a dark lamp means.');
+      else if (state.flags.tookMatches) say('The gull eyes your matches. It has watched a hundred keepers strike a hundred matches — and still the lamp stays dark.');
+      else say(hot.examine);
+      return lines;
+    }
+    case 'dial': {
+      const key = `dial${hot.dial + 1}`;
+      state.flags[key] = (state.flags[key] + 1) % 10;
+      const d = [state.flags.dial1, state.flags.dial2, state.flags.dial3];
+      if (d[0] === CHEST_CODE[0] && d[1] === CHEST_CODE[1] && d[2] === CHEST_CODE[2] && !state.flags.chestOpen) {
+        state.flags.chestOpen = true;
+        state.fx.flash = 'chest';
+        say(`The dials settle on ${d.join('-')}. The lock clicks open — inside, a spare wick.`);
+      } else {
+        say(`The dial turns. The lock now reads ${d.join('-')}.`);
+      }
+      return lines;
+    }
+    case 'chest': {
+      if (state.flags.chestOpen) { say('The chest stands open. Inside: a spare wick, still stiff with new cotton.'); return lines; }
+      const d = [state.flags.dial1, state.flags.dial2, state.flags.dial3];
+      say(`A brass combination lock. Three dials, reading ${d.join('-')}. The note holds the numbers.`);
+      return lines;
+    }
     case 'lamp': {
       if (state.flags.lampLit) say('The lamp burns — dim through the salt-grimed lens. Clean the lens, then crank the beam.');
       else if (state.flags.lampOiled) say('The lamp is oiled and waiting. It needs a spark.');
+      else if (!state.flags.wickFitted) say('The great lamp, cold and dark. Its wick is burnt to a stub — it needs a spare wick first.');
       else say(hot.examine);
       return lines;
     }

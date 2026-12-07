@@ -13,6 +13,21 @@ function solveToLampRoom() {
   act(s, { type: 'hotspot', id: 'note' });
   act(s, { type: 'hotspot', id: 'drawer' });
   act(s, { type: 'hotspot', id: 'drawer-key' });
+  // cellar: open the chest (3-1-7) and take the spare wick
+  act(s, { type: 'exit', to: 'cellar' });
+  act(s, { type: 'hotspot', id: 'dial1' });
+  act(s, { type: 'hotspot', id: 'dial1' });
+  act(s, { type: 'hotspot', id: 'dial1' });
+  act(s, { type: 'hotspot', id: 'dial2' });
+  act(s, { type: 'hotspot', id: 'dial3' });
+  act(s, { type: 'hotspot', id: 'dial3' });
+  act(s, { type: 'hotspot', id: 'dial3' });
+  act(s, { type: 'hotspot', id: 'dial3' });
+  act(s, { type: 'hotspot', id: 'dial3' });
+  act(s, { type: 'hotspot', id: 'dial3' });
+  act(s, { type: 'hotspot', id: 'dial3' });
+  act(s, { type: 'hotspot', id: 'wick-chest' });
+  act(s, { type: 'exit', to: 'cottage' });
   act(s, { type: 'exit', to: 'path' });
   act(s, { type: 'hotspot', id: 'crank-ground' });
   act(s, { type: 'hotspot', id: 'cloth-fence' });
@@ -24,7 +39,28 @@ function solveToLampRoom() {
   return s;
 }
 
+function lightLamp(s) {
+  act(s, { type: 'inventory', item: 'wick' });
+  act(s, { type: 'hotspot', id: 'lamp' });
+  act(s, { type: 'inventory', item: 'oil' });
+  act(s, { type: 'hotspot', id: 'lamp' });
+  act(s, { type: 'inventory', item: 'matches' });
+  act(s, { type: 'hotspot', id: 'lamp' });
+}
+
 export function stageShot(name) {
+  if (name === 'cellar') {
+    const s = createGame();
+    act(s, { type: 'hotspot', id: 'note' });
+    act(s, { type: 'exit', to: 'cellar' });
+    act(s, { type: 'hotspot', id: 'dial1' });
+    act(s, { type: 'hotspot', id: 'dial1' });
+    act(s, { type: 'hotspot', id: 'dial1' });
+    act(s, { type: 'hotspot', id: 'dial2' });
+    act(s, { type: 'hotspot', id: 'dial3' });
+    s.hovered = 'chest';
+    return { state: s, screen: 'play', mouse: { x: 640, y: 440 } };
+  }
   if (name === 'pickup') {
     const s = createGame();
     act(s, { type: 'hotspot', id: 'mantel' });
@@ -40,10 +76,7 @@ export function stageShot(name) {
   }
   if (name === 'win') {
     const s = solveToLampRoom();
-    act(s, { type: 'inventory', item: 'oil' });
-    act(s, { type: 'hotspot', id: 'lamp' });
-    act(s, { type: 'inventory', item: 'matches' });
-    act(s, { type: 'hotspot', id: 'lamp' });
+    lightLamp(s);
     act(s, { type: 'inventory', item: 'cloth' });
     act(s, { type: 'inventory', item: 'oil' });
     act(s, { type: 'inventory', item: 'oiledCloth' });
@@ -58,10 +91,7 @@ export function stageShot(name) {
   // lens is the hero, crank in hand, hovering the lens: the next action is
   // legible in one frame (objective: "Crank the beam — throw the light!").
   const s = solveToLampRoom();
-  act(s, { type: 'inventory', item: 'oil' });
-  act(s, { type: 'hotspot', id: 'lamp' });
-  act(s, { type: 'inventory', item: 'matches' });
-  act(s, { type: 'hotspot', id: 'lamp' });
+  lightLamp(s);
   act(s, { type: 'inventory', item: 'cloth' });
   act(s, { type: 'inventory', item: 'oil' }); // combine -> oiled cloth
   act(s, { type: 'inventory', item: 'oiledCloth' });

@@ -9,13 +9,22 @@ export const ITEMS = {
   crank: { id: 'crank', name: 'Crank Handle', blurb: 'The lens crank handle, dropped in the grass.' },
   cloth: { id: 'cloth', name: 'Lens Cloth', blurb: 'A soft cloth, stiff with salt.' },
   oiledCloth: { id: 'oiledCloth', name: 'Oiled Cloth', blurb: 'Cloth damp with lamp oil — good for glass.' },
+  wick: { id: 'wick', name: 'Spare Wick', blurb: 'A fresh lamp wick, still stiff with new cotton.' },
 };
 
 export const SCENES = {
   cottage: {
     id: 'cottage',
     name: "Keeper's Cottage",
-    exits: [{ id: 'exit-path', label: 'Cliff Path', to: 'path', x: 1120, y: 300, w: 120, h: 260 }],
+    exits: [
+      { id: 'exit-path', label: 'Cliff Path', to: 'path', x: 1120, y: 300, w: 120, h: 260 },
+      { id: 'exit-cellar', label: 'Cellar Door', to: 'cellar', x: 60, y: 470, w: 120, h: 90 },
+    ],
+  },
+  cellar: {
+    id: 'cellar',
+    name: 'Cellar',
+    exits: [{ id: 'exit-cottage2', label: 'Up to Cottage', to: 'cottage', x: 1120, y: 300, w: 120, h: 260 }],
   },
   path: {
     id: 'path',
@@ -30,6 +39,10 @@ export const SCENES = {
     exits: [{ id: 'exit-path2', label: 'Back Outside', to: 'path', x: 20, y: 300, w: 110, h: 260 }],
   },
 };
+
+// The cellar chest combination, from the keeper's note: the lamp was first
+// lit on the 3rd day of the 1st month, in the 7th year of the keeper's watch.
+export const CHEST_CODE = [3, 1, 7];
 
 // Hotspot definitions. Each hotspot: id, scene, rect (logical 1280x720, scene area
 // is y 64..600), label, visible(state), and either take (item id) or examine text,
@@ -51,8 +64,8 @@ export const HOTSPOTS = [
   {
     id: 'note', scene: 'cottage', x: 700, y: 330, w: 130, h: 80, label: "Keeper's Note",
     kind: 'read', flag: 'readNote',
-    examine: 'A note in your own hand: “Lamp dark. Needs OIL, then a SPARK. Lens salt-grimed — clean it with an OILED cloth, then CRANK the beam. — M.”',
-    takeText: 'You read the note again. Oil, spark, clean lens, crank the beam. That is the whole job.',
+    examine: 'A note in your own hand: “Lamp dark. Needs OIL, then a SPARK. Lens salt-grimed — clean it with an OILED cloth, then CRANK the beam. Spare wick in the cellar chest — the lock is three numbers: the day the lamp was first lit, 3rd day, 1st month, 7th year of my watch. — M.”',
+    takeText: 'You read the note again. Oil, spark, clean lens, crank the beam — and the spare wick is in the cellar chest, lock 3-1-7.',
   },
   {
     id: 'drawer', scene: 'cottage', x: 880, y: 380, w: 150, h: 110, label: 'Desk Drawer',
@@ -75,6 +88,44 @@ export const HOTSPOTS = [
     id: 'fireplace', scene: 'cottage', x: 330, y: 380, w: 170, h: 150, label: 'Cold Fireplace',
     kind: 'examine',
     examine: 'The fire is out. You let it die when the lamp did — no point warming a house while ships go blind.',
+  },
+  // ---- Cellar ----
+  {
+    id: 'chest', scene: 'cellar', x: 520, y: 360, w: 240, h: 160, label: 'Sea Chest',
+    kind: 'chest',
+    examine: 'A sea chest, banded in brass. A combination lock holds it shut — three dials.',
+  },
+  {
+    id: 'dial1', scene: 'cellar', x: 560, y: 400, w: 50, h: 50, label: 'First Dial',
+    kind: 'dial', dial: 0,
+    examine: 'The first dial of the chest lock. Click to turn it.',
+  },
+  {
+    id: 'dial2', scene: 'cellar', x: 620, y: 400, w: 50, h: 50, label: 'Second Dial',
+    kind: 'dial', dial: 1,
+    examine: 'The second dial of the chest lock. Click to turn it.',
+  },
+  {
+    id: 'dial3', scene: 'cellar', x: 680, y: 400, w: 50, h: 50, label: 'Third Dial',
+    kind: 'dial', dial: 2,
+    examine: 'The third dial of the chest lock. Click to turn it.',
+  },
+  {
+    id: 'wick-chest', scene: 'cellar', x: 600, y: 380, w: 80, h: 60, label: 'Spare Wick',
+    kind: 'take', item: 'wick', takenFlag: 'tookWick',
+    visible: (s) => s.flags.chestOpen && !s.flags.tookWick,
+    examine: 'A spare lamp wick, still stiff with new cotton.',
+    takeText: 'Picked up the Spare Wick. The lamp will hold a flame again.',
+  },
+  {
+    id: 'barrels', scene: 'cellar', x: 150, y: 380, w: 180, h: 140, label: 'Barrels',
+    kind: 'examine',
+    examine: 'Barrels of rainwater and salt pork. The keeper lived off the sea and the rain.',
+  },
+  {
+    id: 'cobweb', scene: 'cellar', x: 950, y: 120, w: 150, h: 100, label: 'Cobweb',
+    kind: 'examine',
+    examine: 'A cobweb, thick as sailcloth. Nothing has disturbed this cellar in years — except you.',
   },
   // ---- Cliff Path ----
   {
@@ -107,7 +158,7 @@ export const HOTSPOTS = [
   },
   {
     id: 'gull', scene: 'path', x: 960, y: 470, w: 90, h: 60, label: 'Gull',
-    kind: 'examine',
+    kind: 'gull',
     examine: 'A gull hunched against the wind, glaring at you. It has seen keepers fail before.',
   },
   // ---- Lighthouse lamp room ----
@@ -160,6 +211,11 @@ export const WRONG_USE = {
   'oiledCloth:gate': 'The gate needs its key.',
   'key:drawer': 'The drawer is already open — the key was inside it.',
   'oil:drawer': 'The drawer is open already.',
+  'wick:lamp': 'The wick is already fitted.',
+  'wick:lens': 'The lens needs a cloth, not a wick.',
+  'wick:gate': 'The gate needs its key.',
+  'wick:door': 'The door needs oil on its hinges.',
+  'oil:lamp': 'You pour oil in, but the wick is burnt to a stub — it will not hold a flame. The spare wick is in the cellar chest.',
 };
 
 export const COMBINES = {

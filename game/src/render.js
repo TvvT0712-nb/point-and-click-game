@@ -326,6 +326,127 @@ function drawCottage(ctx, s, t) {
   keeper(ctx, 640, 530, t);
 }
 
+function drawCellar(ctx, s, t) {
+  // stone cellar — cold grey-brown walls, a hanging lantern, the sea chest
+  const wall = ctx.createLinearGradient(0, SCENE_TOP, 0, SCENE_BOTTOM);
+  wall.addColorStop(0, '#2e2a24');
+  wall.addColorStop(1, '#171310');
+  ctx.fillStyle = wall;
+  ctx.fillRect(0, SCENE_TOP, W, SCENE_BOTTOM - SCENE_TOP);
+  // stone courses
+  ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+  ctx.lineWidth = 2;
+  for (let y = SCENE_TOP + 52; y < SCENE_BOTTOM; y += 52) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  for (let x = 60; x < W; x += 130) {
+    ctx.beginPath(); ctx.moveTo(x, SCENE_TOP); ctx.lineTo(x, SCENE_TOP + 52); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 65, SCENE_TOP + 52); ctx.lineTo(x + 65, SCENE_TOP + 104); ctx.stroke();
+  }
+  // floor
+  ctx.fillStyle = '#14100c';
+  ctx.fillRect(0, 520, W, SCENE_BOTTOM - 520);
+  ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+  for (let x = 40; x < W; x += 110) { ctx.beginPath(); ctx.moveTo(x, 520); ctx.lineTo(x - 16, SCENE_BOTTOM); ctx.stroke(); }
+
+  // hanging lantern — the cellar's only warm light
+  ctx.strokeStyle = '#8a6f3f'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(640, SCENE_TOP); ctx.lineTo(640, 120); ctx.stroke();
+  const lg = ctx.createRadialGradient(640, 150, 2, 640, 150, 130);
+  lg.addColorStop(0, 'rgba(242,201,76,0.5)');
+  lg.addColorStop(1, 'rgba(242,201,76,0)');
+  ctx.fillStyle = lg;
+  ctx.fillRect(510, 20, 260, 260);
+  ctx.strokeStyle = '#8a6f3f'; ctx.lineWidth = 2;
+  ctx.strokeRect(628, 128, 24, 34);
+  ctx.fillStyle = C.lampGold;
+  ctx.fillRect(632, 134, 16, 22);
+
+  // barrels (hotspot 150,380,180x140)
+  ctx.fillStyle = '#4a3421';
+  for (const bx of [170, 250]) {
+    ctx.beginPath(); ctx.ellipse(bx, 450, 42, 62, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#2e2013'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(bx, 420, 42, 10, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(bx, 480, 42, 10, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.fillStyle = '#3a2a18';
+  ctx.beginPath(); ctx.ellipse(210, 392, 44, 12, 0, 0, Math.PI * 2); ctx.fill();
+
+  // cobweb (hotspot 950,120,150x100)
+  ctx.strokeStyle = 'rgba(245,243,238,0.35)'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let i = 0; i <= 5; i += 1) {
+    const a = (i / 5) * Math.PI * 0.5;
+    ctx.moveTo(950, 120);
+    ctx.lineTo(950 + Math.cos(a) * 140, 120 + Math.sin(a) * 90);
+  }
+  for (let r = 1; r <= 3; r += 1) {
+    ctx.moveTo(950 + 40 * r, 120 + 8 * r);
+    ctx.quadraticCurveTo(1020, 130 + 20 * r, 1080, 120 + 30 * r);
+  }
+  ctx.stroke();
+
+  // sea chest (hotspot 520,360,240x160) — wood, brass bands, domed lid
+  const chestOpen = s.flags.chestOpen;
+  ctx.fillStyle = '#5c4023';
+  rr(ctx, 520, 400, 240, 120, 10); ctx.fill();
+  ctx.fillStyle = '#6b4a2a';
+  ctx.beginPath(); ctx.ellipse(640, 400, 120, 36, 0, Math.PI, 0); ctx.fill();
+  ctx.strokeStyle = C.gold; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(560, 400); ctx.lineTo(560, 520); ctx.moveTo(720, 400); ctx.lineTo(720, 520); ctx.stroke();
+  ctx.strokeStyle = '#8a6f3f'; ctx.lineWidth = 2;
+  rr(ctx, 520, 400, 240, 120, 10); ctx.stroke();
+  // brass lock plate with the three dials
+  ctx.fillStyle = '#3a2f22';
+  rr(ctx, 600, 440, 80, 60, 6); ctx.fill();
+  ctx.strokeStyle = C.gold; ctx.lineWidth = 2; rr(ctx, 600, 440, 80, 60, 6); ctx.stroke();
+  const dials = [s.flags.dial1, s.flags.dial2, s.flags.dial3];
+  for (let i = 0; i < 3; i += 1) {
+    const cx = 585 + i * 60;
+    const cy = 425;
+    ctx.fillStyle = chestOpen ? '#2e4a3a' : '#14100b';
+    ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = chestOpen ? '#7d8a5a' : C.gold; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = C.cream;
+    ctx.font = 'bold 20px ' + SANS;
+    ctx.fillText(String(dials[i]), cx - 6, cy + 7);
+  }
+  if (chestOpen) {
+    // open lid + the spare wick inside
+    ctx.fillStyle = '#6b4a2a';
+    ctx.beginPath(); ctx.ellipse(640, 372, 120, 30, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#171310';
+    ctx.fillRect(540, 380, 200, 24);
+    if (!s.flags.tookWick) {
+      ctx.fillStyle = '#f5f3ee';
+      ctx.fillRect(620, 368, 40, 10);
+      ctx.fillStyle = '#d9c98a';
+      ctx.fillRect(624, 364, 32, 4);
+    }
+    ctx.fillStyle = C.lampGold; ctx.font = 'bold 14px ' + SANS;
+    ctx.fillText('OPEN', 612, 470);
+  } else {
+    ctx.fillStyle = C.cream; ctx.font = 'bold 14px ' + SANS;
+    ctx.fillText('LOCKED', 602, 470);
+  }
+
+  // stairs up to the cottage (exit 1120,300,120x260)
+  ctx.fillStyle = '#241a10';
+  rr(ctx, 1120, 300, 120, 260, 6); ctx.fill();
+  ctx.strokeStyle = C.gold; ctx.lineWidth = 3; rr(ctx, 1120, 300, 120, 260, 6); ctx.stroke();
+  ctx.fillStyle = '#3a2f22';
+  for (let i = 0; i < 5; i += 1) ctx.fillRect(1132, 520 - i * 42, 96, 12);
+  ctx.fillStyle = C.cream; ctx.font = 'bold 15px ' + SANS;
+  ctx.fillText('↑ COTTAGE', 1128, 290);
+  // back exit sign (cellar door, bottom-left)
+  ctx.fillStyle = C.muted; ctx.font = '13px ' + SANS;
+  ctx.fillText('The cellar smells of salt, dust and old rope.', 60, 580);
+
+  keeper(ctx, 300, 530, t);
+}
+
 function drawPath(ctx, s, t) {
   // night sky + sea — lifted so the scene reads moonlit, not black
   const sky = ctx.createLinearGradient(0, SCENE_TOP, 0, SCENE_BOTTOM);
@@ -691,7 +812,7 @@ function drawTopBar(ctx, s) {
   ctx.fillText(obj, (W - ow) / 2 + 60, 40);
   ctx.fillStyle = C.muted;
   ctx.font = '13px ' + SANS;
-  const sceneName = s.scene === 'cottage' ? "Keeper's Cottage" : s.scene === 'path' ? 'Cliff Path' : 'Lamp Room';
+  const sceneName = s.scene === 'cottage' ? "Keeper's Cottage" : s.scene === 'cellar' ? 'Cellar' : s.scene === 'path' ? 'Cliff Path' : 'Lamp Room';
   ctx.fillText(sceneName, W - ctx.measureText(sceneName).width - 20, 40);
 }
 
@@ -909,6 +1030,7 @@ export function createRenderer(canvas) {
     }
 
     if (state.scene === 'cottage') drawCottage(ctx, state, t);
+    else if (state.scene === 'cellar') drawCellar(ctx, state, t);
     else if (state.scene === 'path') drawPath(ctx, state, t);
     else drawLighthouse(ctx, state, t);
 
