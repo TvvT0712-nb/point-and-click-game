@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { act, createGame, objective } from '../game/src/engine.js';
-import { ITEMS } from '../game/src/data.js';
+import { ITEMS, OBJECTIVES } from '../game/src/data.js';
 
 function solveToLampRoom() {
   const s = createGame();
@@ -106,6 +106,22 @@ test('drawer key is hidden until the drawer opens', () => {
   const r = act(s, { type: 'hotspot', id: 'drawer-key' });
   assert.deepEqual(r.lines, []);
   assert.ok(!s.inventory.includes('key'));
+});
+
+test('objective says crank once the lens is clean, not "lens is grimed"', () => {
+  const s = solveToLampRoom();
+  act(s, { type: 'inventory', item: 'oil' });
+  act(s, { type: 'hotspot', id: 'lamp' });
+  act(s, { type: 'inventory', item: 'matches' });
+  act(s, { type: 'hotspot', id: 'lamp' });
+  assert.equal(objective(s), 5);
+  act(s, { type: 'inventory', item: 'cloth' });
+  act(s, { type: 'inventory', item: 'oil' });
+  act(s, { type: 'inventory', item: 'oiledCloth' });
+  act(s, { type: 'hotspot', id: 'lens' });
+  assert.equal(s.flags.lensClean, true);
+  assert.equal(objective(s), 6);
+  assert.match(OBJECTIVES[objective(s)], /Crank the beam/i);
 });
 
 test('objective advances through the chain', () => {

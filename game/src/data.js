@@ -181,11 +181,13 @@ export const OBJECTIVES = [
   'The lighthouse door is rusted shut. Oil its hinges.',
   'Inside: oil the lamp, then light it with a match.',
   'The lens is grimed. Clean it with an oiled cloth, then crank the beam.',
+  'The lens shines. Crank the beam — throw the light!',
   'The light is back — the ships are safe.',
 ];
 
 export function objectiveIndex(s) {
-  if (s.flags.won) return 6;
+  if (s.flags.won) return 7;
+  if (s.flags.lampLit && s.flags.lensClean) return 6;
   if (s.flags.lampLit) return 5;
   if (s.scene === 'lighthouse') return 4;
   if (s.flags.gateUnlocked) return 3;

@@ -54,7 +54,9 @@ export function stageShot(name) {
     s.winSeconds = 247;
     return { state: s, screen: 'win', mouse: { x: 640, y: 430 } };
   }
-  // cover (default): lamp room, lamp lit but lens still grimed — mid-puzzle
+  // cover (default): lamp room, lamp lit AND lens clean — the bright gold
+  // lens is the hero, crank in hand, hovering the lens: the next action is
+  // legible in one frame (objective: "Crank the beam — throw the light!").
   const s = solveToLampRoom();
   act(s, { type: 'inventory', item: 'oil' });
   act(s, { type: 'hotspot', id: 'lamp' });
@@ -62,6 +64,11 @@ export function stageShot(name) {
   act(s, { type: 'hotspot', id: 'lamp' });
   act(s, { type: 'inventory', item: 'cloth' });
   act(s, { type: 'inventory', item: 'oil' }); // combine -> oiled cloth
+  act(s, { type: 'inventory', item: 'oiledCloth' });
+  act(s, { type: 'hotspot', id: 'lens' }); // lens clean, glass bright
+  act(s, { type: 'hotspot', id: 'lens' }); // plain examine: log now ends
+  // "lens clears / lens shines" — no stale "lens is still grimed" line
+  act(s, { type: 'inventory', item: 'crank' }); // crank selected, ready to use
   s.hovered = 'lens';
   return { state: s, screen: 'play', mouse: { x: 640, y: 205 } };
 }

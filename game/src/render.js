@@ -80,14 +80,16 @@ function rain(ctx, t, x0, x1, y0, y1) {
   ctx.stroke();
 }
 
-/** The keeper: a small hooded figure with a lantern, same silhouette in every scene. */
+/** The keeper: a hooded figure with a lantern, same silhouette in every scene.
+ *  Drawn LARGE and warm-lit: at contact-sheet size she must read as a person,
+ *  not a dark smudge — cloak mid-brown with a hard gold rim on the lamp side. */
 function keeper(ctx, x, y, t) {
   const bob = Math.sin(t * 1.4) * 1.5;
   ctx.save();
   ctx.translate(x, y + bob);
-  ctx.scale(1.5, 1.5);
-  // cloak
-  ctx.fillStyle = '#2b2620';
+  ctx.scale(2.1, 2.1);
+  // cloak — mid-brown, light enough to separate from near-black floors/walls
+  ctx.fillStyle = '#6b5636';
   ctx.beginPath();
   ctx.moveTo(-14, 0);
   ctx.quadraticCurveTo(-18, -34, -8, -52);
@@ -96,32 +98,44 @@ function keeper(ctx, x, y, t) {
   ctx.closePath();
   ctx.fill();
   // warm rim light on the cloak's lamp side
-  ctx.strokeStyle = 'rgba(242,201,76,0.55)';
-  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = 'rgba(242,201,76,1)';
+  ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(8, -52);
   ctx.quadraticCurveTo(18, -34, 14, 0);
   ctx.stroke();
   // hood
-  ctx.fillStyle = '#3a2f22';
+  ctx.fillStyle = '#6e5a34';
   ctx.beginPath();
   ctx.arc(0, -52, 11, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#0f0f0f';
+  // face: warm skin, not a black hole — she must read as a person at
+  // contact-sheet size. Two eyes, and a white beard: she is Mara, the old
+  // keeper, and the beard is what makes her a character, not a shadow.
+  ctx.fillStyle = '#e8c39e';
   ctx.beginPath();
   ctx.arc(2, -52, 7, 0, Math.PI * 2);
   ctx.fill();
-  // face glint
-  ctx.fillStyle = C.lampGold;
+  ctx.fillStyle = '#2a2118';
+  ctx.beginPath(); ctx.arc(-0.5, -54, 1.2, 0, Math.PI * 2); ctx.arc(4.5, -54, 1.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#e8e2d4';
   ctx.beginPath();
-  ctx.arc(4, -53, 1.6, 0, Math.PI * 2);
+  ctx.moveTo(-4, -48);
+  ctx.quadraticCurveTo(2, -30, 8, -48);
+  ctx.quadraticCurveTo(2, -44, -4, -48);
+  ctx.closePath();
   ctx.fill();
-  // lantern
-  const lg = ctx.createRadialGradient(20, -26, 2, 20, -26, 26);
-  lg.addColorStop(0, 'rgba(242,201,76,0.55)');
+  // lantern + a pool of light at her feet so she reads on dark floors
+  const pool = ctx.createRadialGradient(14, 0, 2, 14, 0, 60);
+  pool.addColorStop(0, 'rgba(242,201,76,0.35)');
+  pool.addColorStop(1, 'rgba(242,201,76,0)');
+  ctx.fillStyle = pool;
+  ctx.fillRect(-46, -60, 120, 120);
+  const lg = ctx.createRadialGradient(20, -26, 2, 20, -26, 48);
+  lg.addColorStop(0, 'rgba(242,201,76,0.6)');
   lg.addColorStop(1, 'rgba(242,201,76,0)');
   ctx.fillStyle = lg;
-  ctx.fillRect(-6, -52, 52, 52);
+  ctx.fillRect(-16, -62, 72, 72);
   ctx.strokeStyle = '#8a6f3f';
   ctx.lineWidth = 2;
   ctx.strokeRect(15, -34, 10, 16);
@@ -235,6 +249,21 @@ function drawCottage(ctx, s, t) {
   ctx.beginPath(); ctx.moveTo(415, 380); ctx.lineTo(415, 420); ctx.moveTo(372, 465); ctx.lineTo(372, 530); ctx.moveTo(458, 465); ctx.lineTo(458, 530); ctx.stroke();
   ctx.fillStyle = '#14100c';
   rr(ctx, 360, 420, 110, 110, 6); ctx.fill();
+  // banked embers: the fire is out, but the coals still breathe warm light
+  const ember = ctx.createRadialGradient(415, 500, 4, 415, 500, 70);
+  ember.addColorStop(0, 'rgba(232,120,50,0.55)');
+  ember.addColorStop(0.6, 'rgba(200,90,40,0.18)');
+  ember.addColorStop(1, 'rgba(200,90,40,0)');
+  ctx.fillStyle = ember;
+  ctx.fillRect(345, 430, 140, 100);
+  ctx.fillStyle = '#e8873a';
+  ctx.beginPath(); ctx.arc(400, 508, 4, 0, Math.PI * 2); ctx.arc(428, 512, 3, 0, Math.PI * 2); ctx.arc(414, 518, 2.5, 0, Math.PI * 2); ctx.fill();
+  // warm pool on the floor in front of the hearth
+  const hearthPool = ctx.createRadialGradient(415, 545, 4, 415, 545, 90);
+  hearthPool.addColorStop(0, 'rgba(232,140,60,0.16)');
+  hearthPool.addColorStop(1, 'rgba(232,140,60,0)');
+  ctx.fillStyle = hearthPool;
+  ctx.fillRect(325, 455, 180, 140);
   ctx.fillStyle = '#3a2f22';
   ctx.fillRect(352, 410, 126, 12);
   ctx.strokeStyle = '#8a6f3f'; ctx.lineWidth = 4;
@@ -282,10 +311,15 @@ function drawCottage(ctx, s, t) {
   ctx.fillStyle = '#7d3b2e'; ctx.fillRect(890, 356, 40, 16);
   ctx.fillStyle = '#2e4a3a'; ctx.fillRect(892, 342, 36, 14);
 
-  // door (exit to path)
+  // door (exit to path) — a round porthole shows the moonlit cliff outside
   ctx.fillStyle = '#3a2a18';
   rr(ctx, 1120, 300, 120, 260, 6); ctx.fill();
   ctx.strokeStyle = C.gold; ctx.lineWidth = 3; rr(ctx, 1120, 300, 120, 260, 6); ctx.stroke();
+  ctx.fillStyle = '#16283e';
+  ctx.beginPath(); ctx.arc(1180, 368, 24, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#8a6f3f'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(1180, 368, 24, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#f5e9c8';
+  ctx.beginPath(); ctx.arc(1187, 360, 7, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = C.lampGold; ctx.beginPath(); ctx.arc(1228, 440, 5, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = C.cream; ctx.font = 'bold 15px ' + SANS; ctx.fillText('CLIFF PATH →', 1128, 290);
 
@@ -293,19 +327,19 @@ function drawCottage(ctx, s, t) {
 }
 
 function drawPath(ctx, s, t) {
-  // night sky + sea
+  // night sky + sea — lifted so the scene reads moonlit, not black
   const sky = ctx.createLinearGradient(0, SCENE_TOP, 0, SCENE_BOTTOM);
-  sky.addColorStop(0, '#0a1220');
-  sky.addColorStop(0.55, '#14263e');
-  sky.addColorStop(1, '#0d1a26');
+  sky.addColorStop(0, '#0e1a2e');
+  sky.addColorStop(0.55, '#1a3050');
+  sky.addColorStop(1, '#12233a');
   ctx.fillStyle = sky;
   ctx.fillRect(0, SCENE_TOP, W, SCENE_BOTTOM - SCENE_TOP);
   stars(ctx, 7, 90, 300);
   moon(ctx, 1080, 130, 26);
   // sea (left)
-  ctx.fillStyle = '#12283a';
+  ctx.fillStyle = '#16324a';
   ctx.fillRect(0, 300, 420, 300);
-  ctx.strokeStyle = 'rgba(200,220,240,0.25)';
+  ctx.strokeStyle = 'rgba(200,220,240,0.35)';
   ctx.lineWidth = 2;
   for (let i = 0; i < 4; i += 1) {
     const y = 330 + i * 55;
@@ -314,21 +348,30 @@ function drawPath(ctx, s, t) {
     ctx.stroke();
   }
   // moon path on water: shimmering dashes, not a solid column
-  ctx.fillStyle = 'rgba(242,201,76,0.30)';
+  ctx.fillStyle = 'rgba(242,201,76,0.45)';
   for (let i = 0; i < 7; i += 1) {
     const w = 30 + ((i * 53) % 70);
     ctx.fillRect(200 - w / 2 + Math.sin(t + i) * 6, 320 + i * 36, w, 5);
   }
-  // a ship out there, feeling for the light that is not there
+  // a ship out there, feeling for the light that is not there — big enough
+  // to read, with lit windows so it is a ship, not a smudge
   ctx.fillStyle = '#0a0f16';
-  ctx.beginPath(); ctx.moveTo(120, 330); ctx.lineTo(280, 330); ctx.lineTo(260, 352); ctx.lineTo(140, 352); ctx.closePath(); ctx.fill();
-  ctx.fillRect(190, 296, 8, 36);
-  ctx.fillStyle = 'rgba(242,201,76,0.9)';
-  ctx.beginPath(); ctx.arc(194, 292, 3.5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = C.muted; ctx.font = '12px ' + SANS;
-  ctx.fillText('a ship, waiting for the light', 300, 348);
+  ctx.beginPath(); ctx.moveTo(100, 330); ctx.lineTo(300, 330); ctx.lineTo(278, 356); ctx.lineTo(122, 356); ctx.closePath(); ctx.fill();
+  ctx.fillRect(188, 292, 10, 40);
+  ctx.fillStyle = '#0a0f16';
+  ctx.beginPath(); ctx.moveTo(188, 292); ctx.lineTo(246, 292); ctx.lineTo(246, 300); ctx.lineTo(188, 300); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(242,201,76,0.95)';
+  ctx.fillRect(150, 338, 10, 8);
+  ctx.fillRect(196, 338, 10, 8);
+  ctx.fillRect(240, 338, 10, 8);
+  ctx.beginPath(); ctx.arc(193, 288, 4, 0, Math.PI * 2); ctx.fill();
+  // label on a dark pill so cream text passes contrast on the sea
+  ctx.fillStyle = 'rgba(8,12,20,0.72)';
+  rr(ctx, 292, 332, 218, 24, 6); ctx.fill();
+  ctx.fillStyle = C.cream; ctx.font = 'bold 13px ' + SANS;
+  ctx.fillText('a ship, waiting for the light', 300, 349);
   // cliff grass
-  ctx.fillStyle = '#1c2b1a';
+  ctx.fillStyle = '#223522';
   ctx.fillRect(0, 460, W, SCENE_BOTTOM - 460);
   ctx.fillStyle = '#24361f';
   ctx.beginPath(); ctx.moveTo(0, 500); ctx.quadraticCurveTo(400, 460, 800, 500); ctx.quadraticCurveTo(1100, 530, 1280, 490); ctx.lineTo(1280, 600); ctx.lineTo(0, 600); ctx.closePath(); ctx.fill();
@@ -360,9 +403,16 @@ function drawPath(ctx, s, t) {
   ctx.fillStyle = C.cream; ctx.font = 'bold 15px ' + SANS;
   ctx.fillText(s.flags.doorOiled ? 'LIGHTHOUSE — OPEN' : 'LIGHTHOUSE DOOR', 1100, 240);
 
-  // iron gate (hotspot 560,180,180x280) — locked: shut; unlocked: swung open
-  // on its hinge, so the open state reads at a glance
-  ctx.strokeStyle = s.flags.gateUnlocked ? '#8a8f96' : '#4a4f57';
+  // iron gate (hotspot 560,180,180x280) — stone posts + bright bars so it
+  // reads as a gate at a glance; locked: shut; unlocked: swung open on its
+  // hinge, so the open state reads at a glance
+  ctx.fillStyle = '#3a3a32';
+  ctx.fillRect(548, 168, 22, 300);
+  ctx.fillRect(730, 168, 22, 300);
+  ctx.fillStyle = '#4a4a40';
+  ctx.fillRect(544, 160, 30, 14);
+  ctx.fillRect(726, 160, 30, 14);
+  ctx.strokeStyle = s.flags.gateUnlocked ? '#c8ccd2' : '#9aa0a8';
   ctx.lineWidth = 6;
   ctx.save();
   if (s.flags.gateUnlocked) {
@@ -380,8 +430,14 @@ function drawPath(ctx, s, t) {
     ctx.beginPath(); ctx.arc(650, 320, 8, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#0f0f0f'; ctx.beginPath(); ctx.arc(650, 320, 3.5, 0, Math.PI * 2); ctx.fill();
   }
-  ctx.fillStyle = C.cream; ctx.font = 'bold 15px ' + SANS;
-  ctx.fillText(s.flags.gateUnlocked ? 'THE GATE STANDS OPEN' : 'IRON GATE — LOCKED', 545, 170);
+  // gate state label on a dark pill — gold on near-black passes 4.5:1
+  ctx.fillStyle = 'rgba(8,12,20,0.72)';
+  const gateLabel = s.flags.gateUnlocked ? 'THE GATE STANDS OPEN' : 'IRON GATE — LOCKED';
+  ctx.font = 'bold 16px ' + SANS;
+  const gw = ctx.measureText(gateLabel).width + 20;
+  rr(ctx, 545, 140, gw, 26, 6); ctx.fill();
+  ctx.fillStyle = s.flags.gateUnlocked ? C.lampGold : C.cream;
+  ctx.fillText(gateLabel, 555, 158);
 
   // fence + cloth (hotspot 830,300,110x90)
   ctx.strokeStyle = '#5c4a28'; ctx.lineWidth = 5;
@@ -415,10 +471,10 @@ function drawPath(ctx, s, t) {
 }
 
 function drawLighthouse(ctx, s, t) {
-  // brass-dark interior
+  // brass-dark interior — lifted so the room reads, not just its lamp
   const wall = ctx.createLinearGradient(0, SCENE_TOP, 0, SCENE_BOTTOM);
-  wall.addColorStop(0, '#241c10');
-  wall.addColorStop(1, '#120e08');
+  wall.addColorStop(0, '#3a2a16');
+  wall.addColorStop(1, '#1c130a');
   ctx.fillStyle = wall;
   ctx.fillRect(0, SCENE_TOP, W, SCENE_BOTTOM - SCENE_TOP);
   // riveted panels
@@ -431,9 +487,32 @@ function drawLighthouse(ctx, s, t) {
   ctx.fillStyle = '#1a140c';
   ctx.fillRect(0, 520, W, SCENE_BOTTOM - 520);
 
-  // storm window (hotspot 100,140,150x160)
-  ctx.fillStyle = '#0e1a2c';
-  ctx.beginPath(); ctx.arc(175, 220, 72, 0, Math.PI * 2); ctx.fill();
+  // storm window (hotspot 100,140,150x160) — a living sea through the glass:
+  // moonlit water, a ship waiting below, so the window says "lighthouse"
+  ctx.save();
+  ctx.beginPath(); ctx.arc(175, 220, 72, 0, Math.PI * 2); ctx.clip();
+  ctx.fillStyle = '#16283e';
+  ctx.fillRect(103, 148, 144, 144);
+  const winMoon = ctx.createRadialGradient(215, 178, 4, 215, 178, 46);
+  winMoon.addColorStop(0, 'rgba(245,233,200,0.9)');
+  winMoon.addColorStop(1, 'rgba(245,233,200,0)');
+  ctx.fillStyle = winMoon;
+  ctx.fillRect(169, 132, 92, 92);
+  ctx.fillStyle = '#f5e9c8';
+  ctx.beginPath(); ctx.arc(215, 178, 13, 0, Math.PI * 2); ctx.fill();
+  // sea inside the window, with a moon path and a waiting ship
+  ctx.fillStyle = '#1d3a55';
+  ctx.fillRect(103, 236, 144, 56);
+  ctx.fillStyle = 'rgba(242,201,76,0.4)';
+  ctx.fillRect(196, 240, 34, 4);
+  ctx.fillRect(204, 252, 22, 4);
+  ctx.fillRect(200, 264, 28, 4);
+  ctx.fillStyle = '#0a0f16';
+  ctx.beginPath(); ctx.moveTo(128, 258); ctx.lineTo(172, 258); ctx.lineTo(164, 268); ctx.lineTo(136, 268); ctx.closePath(); ctx.fill();
+  ctx.fillRect(146, 244, 4, 14);
+  ctx.fillStyle = 'rgba(242,201,76,0.95)';
+  ctx.fillRect(150, 261, 4, 3);
+  ctx.restore();
   ctx.strokeStyle = '#8a6f3f'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(175, 220, 72, 0, Math.PI * 2); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(103, 220); ctx.lineTo(247, 220); ctx.moveTo(175, 148); ctx.lineTo(175, 292); ctx.stroke();
   // lightning flash
@@ -446,20 +525,33 @@ function drawLighthouse(ctx, s, t) {
   // Fresnel lens (hotspot 520,130,240x150)
   const lit = s.flags.lampLit;
   const clean = s.flags.lensClean;
-  const glow = ctx.createRadialGradient(640, 205, 10, 640, 205, 190);
+  const glow = ctx.createRadialGradient(640, 205, 10, 640, 205, 380);
   if (lit) {
-    glow.addColorStop(0, clean ? 'rgba(242,201,76,0.85)' : 'rgba(242,201,76,0.35)');
-    glow.addColorStop(1, 'rgba(242,201,76,0)');
+    if (clean) {
+      glow.addColorStop(0, 'rgba(255,236,160,0.98)');
+      glow.addColorStop(0.35, 'rgba(242,201,76,0.75)');
+      glow.addColorStop(1, 'rgba(242,201,76,0)');
+    } else {
+      glow.addColorStop(0, 'rgba(242,201,76,0.4)');
+      glow.addColorStop(1, 'rgba(242,201,76,0)');
+    }
   } else {
     glow.addColorStop(0, 'rgba(120,140,170,0.12)');
     glow.addColorStop(1, 'rgba(120,140,170,0)');
   }
   ctx.fillStyle = glow;
-  ctx.fillRect(440, 20, 400, 380);
-  ctx.fillStyle = clean ? '#e8d9a0' : '#7d8a96';
+  ctx.fillRect(380, -55, 520, 520);
+  ctx.fillStyle = clean ? (lit ? '#f6e27a' : '#d9c98a') : '#7d8a96';
   ctx.beginPath(); ctx.ellipse(640, 205, 110, 72, 0, 0, Math.PI * 2); ctx.fill();
+  // lit clean glass gets a bright inner core so it reads as glowing glass,
+  // not a flat gold disc
+  if (lit && clean) {
+    ctx.fillStyle = 'rgba(255,243,196,0.4)';
+    ctx.beginPath(); ctx.ellipse(640, 205, 66, 42, 0, 0, Math.PI * 2); ctx.fill();
+  }
   // Fresnel prisms: vertical ribs + radial spokes, not concentric rings
-  ctx.strokeStyle = 'rgba(58,47,34,0.55)'; ctx.lineWidth = 2.5;
+  // (kept light so the ribs read as glass, not bars over the lens)
+  ctx.strokeStyle = 'rgba(120,90,40,0.45)'; ctx.lineWidth = 2;
   for (let i = -4; i <= 4; i += 1) {
     ctx.beginPath(); ctx.moveTo(640 + i * 24, 138); ctx.lineTo(640 + i * 24, 272); ctx.stroke();
   }
@@ -493,28 +585,28 @@ function drawLighthouse(ctx, s, t) {
   ctx.fillStyle = '#3a2f22';
   ctx.fillRect(620, 300, 40, 34);
   if (lit) {
-    const fl = ctx.createRadialGradient(640, 300, 2, 640, 300, 90);
-    fl.addColorStop(0, 'rgba(242,201,76,0.9)');
+    const fl = ctx.createRadialGradient(640, 300, 2, 640, 300, 120);
+    fl.addColorStop(0, 'rgba(242,201,76,0.95)');
     fl.addColorStop(1, 'rgba(242,201,76,0)');
     ctx.fillStyle = fl;
-    ctx.fillRect(540, 200, 200, 200);
+    ctx.fillRect(520, 180, 240, 240);
     // warm wash across the whole room when the lamp burns
-    const wash = ctx.createRadialGradient(640, 320, 20, 640, 320, 520);
-    wash.addColorStop(0, 'rgba(242,201,76,0.10)');
+    const wash = ctx.createRadialGradient(640, 320, 20, 640, 320, 560);
+    wash.addColorStop(0, 'rgba(242,201,76,0.35)');
     wash.addColorStop(1, 'rgba(242,201,76,0)');
     ctx.fillStyle = wash;
     ctx.fillRect(0, SCENE_TOP, W, SCENE_BOTTOM - SCENE_TOP);
     ctx.fillStyle = '#ffdf6b';
     ctx.beginPath();
-    ctx.moveTo(640, 262 + Math.sin(t * 9) * 3);
-    ctx.quadraticCurveTo(656, 286, 640, 304);
-    ctx.quadraticCurveTo(624, 286, 640, 262 + Math.sin(t * 9) * 3);
+    ctx.moveTo(640, 250 + Math.sin(t * 9) * 4);
+    ctx.quadraticCurveTo(660, 282, 640, 306);
+    ctx.quadraticCurveTo(620, 282, 640, 250 + Math.sin(t * 9) * 4);
     ctx.fill();
     ctx.fillStyle = '#fff3c4';
     ctx.beginPath();
-    ctx.moveTo(640, 276);
-    ctx.quadraticCurveTo(648, 290, 640, 300);
-    ctx.quadraticCurveTo(632, 290, 640, 276);
+    ctx.moveTo(640, 268);
+    ctx.quadraticCurveTo(650, 288, 640, 302);
+    ctx.quadraticCurveTo(630, 288, 640, 268);
     ctx.fill();
   } else {
     ctx.fillStyle = '#2a2118';
@@ -528,10 +620,16 @@ function drawLighthouse(ctx, s, t) {
     ctx.translate(640, 205);
     ctx.rotate(sweep * 0.6);
     const beam = ctx.createLinearGradient(0, 0, 560, 0);
-    beam.addColorStop(0, 'rgba(242,201,76,0.55)');
+    beam.addColorStop(0, 'rgba(242,201,76,0.85)');
     beam.addColorStop(1, 'rgba(242,201,76,0)');
     ctx.fillStyle = beam;
-    ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(560, -90); ctx.lineTo(560, 90); ctx.lineTo(0, 8); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(560, -130); ctx.lineTo(560, 130); ctx.lineTo(0, 14); ctx.closePath(); ctx.fill();
+    // hot core of the beam so it reads as light, not a wash
+    const core = ctx.createLinearGradient(0, 0, 560, 0);
+    core.addColorStop(0, 'rgba(255,243,196,0.9)');
+    core.addColorStop(1, 'rgba(255,243,196,0)');
+    ctx.fillStyle = core;
+    ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(560, -46); ctx.lineTo(560, 46); ctx.lineTo(0, 5); ctx.closePath(); ctx.fill();
     ctx.restore();
   }
 
@@ -558,13 +656,21 @@ function drawLighthouse(ctx, s, t) {
   ctx.fillStyle = '#5c4a28';
   for (let i = 0; i < 5; i += 1) { ctx.fillRect(1000, 556 - i * 34, 140, 8); }
 
-  // exit door
+  // exit door — a round porthole shows the night outside, so it reads as a
+  // door out, not a blank panel
   ctx.fillStyle = '#3a2a18';
   rr(ctx, 20, 300, 110, 260, 6); ctx.fill();
   ctx.strokeStyle = C.gold; ctx.lineWidth = 3; rr(ctx, 20, 300, 110, 260, 6); ctx.stroke();
+  ctx.fillStyle = '#16283e';
+  ctx.beginPath(); ctx.arc(75, 368, 24, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#8a6f3f'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(75, 368, 24, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#f5e9c8';
+  ctx.beginPath(); ctx.arc(82, 360, 7, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = C.cream; ctx.font = 'bold 15px ' + SANS; ctx.fillText('↓ OUTSIDE', 30, 290);
 
-  keeper(ctx, 880, 530, t);
+  // Mara stands at the lamp, about to crank — in the warm wash, beside the
+  // lens, so the keeper reads as the person doing the job
+  keeper(ctx, 470, 530, t);
 }
 
 // ---------------------------------------------------------------- HUD ----
@@ -630,12 +736,32 @@ function drawBottomBar(ctx, s, mouse) {
   ctx.fillText('Click to examine — or Tab to browse, Enter to use. Click an item, then an object, to use it.', logX, SCENE_BOTTOM + 108);
 }
 
-function drawHotspotHighlights(ctx, s, mouse) {
+function drawHotspotHighlights(ctx, s, mouse, t) {
   const now = performance.now();
-  for (const hot of currentHotspots(s)) {
+  const hots = currentHotspots(s);
+  for (let hi = 0; hi < hots.length; hi += 1) {
+    const hot = hots[hi];
     const isHover = s.hovered === hot.id;
     const isFocus = s.focused === hot.id;
     const pulse = s.fx.pulse === hot.id ? (now % 600) / 600 : -1;
+    // glimmer: a small pulsing gold sparkle at every hotspot's centre, so a
+    // static screenshot still shows what is clickable — hover is not the
+    // only affordance. Skipped for the hovered/focused one (it has the box).
+    if (!isHover && !isFocus) {
+      const cx = hot.x + hot.w / 2;
+      const cy = hot.y + hot.h / 2;
+      const tw = 0.45 + 0.4 * (0.5 + 0.5 * Math.sin(t * 2 + hi * 1.7));
+      ctx.save();
+      ctx.globalAlpha = tw;
+      const gl = ctx.createRadialGradient(cx, cy, 1, cx, cy, 12);
+      gl.addColorStop(0, 'rgba(242,201,76,0.95)');
+      gl.addColorStop(1, 'rgba(242,201,76,0)');
+      ctx.fillStyle = gl;
+      ctx.fillRect(cx - 12, cy - 12, 24, 24);
+      ctx.fillStyle = '#f2c94c';
+      ctx.beginPath(); ctx.arc(cx, cy, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
     if (isHover || isFocus) {
       ctx.save();
       ctx.strokeStyle = 'rgba(242,201,76,0.95)';
@@ -740,12 +866,16 @@ function drawTitle(ctx, t) {
 }
 
 function drawWin(ctx, s, t) {
-  ctx.fillStyle = 'rgba(10,12,8,0.58)';
+  ctx.fillStyle = 'rgba(10,12,8,0.38)';
   ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  ctx.shadowColor = 'rgba(242,201,76,0.8)';
+  ctx.shadowBlur = 28;
   ctx.fillStyle = C.lampGold;
   ctx.font = 'bold 58px ' + SERIF;
   const title = 'THE LIGHT IS BACK';
   ctx.fillText(title, (W - ctx.measureText(title).width) / 2, 260);
+  ctx.restore();
   ctx.fillStyle = C.cream;
   ctx.font = '19px ' + SANS;
   const line = 'The beam sweeps the sea. Dawn will find the ships safe — because of you, Keeper.';
@@ -782,7 +912,7 @@ export function createRenderer(canvas) {
     else if (state.scene === 'path') drawPath(ctx, state, t);
     else drawLighthouse(ctx, state, t);
 
-    drawHotspotHighlights(ctx, state, mouse);
+    drawHotspotHighlights(ctx, state, mouse, t);
     drawTopBar(ctx, state);
     drawBottomBar(ctx, state, mouse);
     drawTooltip(ctx, state, mouse);
